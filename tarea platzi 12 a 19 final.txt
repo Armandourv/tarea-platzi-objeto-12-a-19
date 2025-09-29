@@ -2,7 +2,7 @@ using System;
 
 namespace VideojuegoRPG
 {
-    
+
     public abstract class PersonajeBase
     {
         public string Nombre { get; set; }
@@ -30,26 +30,39 @@ namespace VideojuegoRPG
             Console.WriteLine($"{Nombre} se curó {puntos}. Vida actual: {Vida}");
         }
 
-        
+
         public abstract void Atacar(PersonajeBase objetivo);
     }
 
-  
-    public class Guerrero : PersonajeBase
+
+    public interface IHabilidadEspecial
+    {
+        void UsarHabilidadEspecial(PersonajeBase objetivo);
+    }
+
+
+    public class Guerrero : PersonajeBase, IHabilidadEspecial
     {
         public Guerrero(string nombre) : base(nombre) { }
 
-        
         public override void Atacar(PersonajeBase objetivo)
         {
             int daño = 20;
             Console.WriteLine($"{Nombre} golpea con su espada a {objetivo.Nombre}, causando {daño} de daño ");
             objetivo.RecibirDaño(daño);
         }
+
+
+        public void UsarHabilidadEspecial(PersonajeBase objetivo)
+        {
+            int daño = 40;
+            Console.WriteLine($"{Nombre} usa su GOLPE CRÍTICO contra {objetivo.Nombre}, causando {daño} de daño ");
+            objetivo.RecibirDaño(daño);
+        }
     }
 
-  
-    public class Mago : PersonajeBase
+
+    public class Mago : PersonajeBase, IHabilidadEspecial
     {
         private int mana;
 
@@ -75,7 +88,6 @@ namespace VideojuegoRPG
             Console.WriteLine($"{Nombre} recuperó {puntos} de maná. Maná actual: {Mana}");
         }
 
-        
         public override void Atacar(PersonajeBase objetivo)
         {
             int costoMana = 30;
@@ -92,27 +104,47 @@ namespace VideojuegoRPG
                 Console.WriteLine($"{Nombre} intentó lanzar un hechizo pero no tiene suficiente maná ");
             }
         }
+
+
+        public void UsarHabilidadEspecial(PersonajeBase objetivo)
+        {
+            int costoMana = 50;
+            int daño = 70;
+
+            if (Mana >= costoMana)
+            {
+                Mana -= costoMana;
+                Console.WriteLine($"{Nombre} lanza una lluvia de fuego a {objetivo.Nombre}, causando {daño} de daño  (Mana restante: {Mana})");
+                objetivo.RecibirDaño(daño);
+            }
+            else
+            {
+                Console.WriteLine($"{Nombre} no tiene suficiente maná para su habilidad especial ");
+            }
+        }
     }
 
-    class Program
+    class Pelea
     {
         static void Main(string[] args)
         {
-          
+
             Guerrero guerrero = new Guerrero("aliencero");
             Mago mago = new Mago("ember");
 
             Console.WriteLine($"Guerrero: {guerrero.Nombre}, Nivel {guerrero.Nivel}, Vida {guerrero.Vida}");
             Console.WriteLine($"Mago: {mago.Nombre}, Nivel {mago.Nivel}, Vida {mago.Vida}, Mana {mago.Mana}");
 
-            
-            guerrero.Atacar(mago);  
-            mago.Atacar(guerrero); 
-            mago.RecuperarMana(50);
+
+            guerrero.Atacar(mago);
             mago.Atacar(guerrero);
 
-            Console.WriteLine($"Estado final → {guerrero.Nombre}: Vida {guerrero.Vida}");
-            Console.WriteLine($"Estado final → {mago.Nombre}: Vida {mago.Vida}, Mana {mago.Mana}");
+
+            guerrero.UsarHabilidadEspecial(mago);
+            mago.UsarHabilidadEspecial(guerrero);
+
+            Console.WriteLine($"resultado  → {guerrero.Nombre}: Vida {guerrero.Vida}");
+            Console.WriteLine($"resultado → {mago.Nombre}: Vida {mago.Vida}, Mana {mago.Mana}");
         }
     }
 }
