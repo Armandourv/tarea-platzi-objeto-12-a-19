@@ -1,0 +1,118 @@
+using System;
+
+namespace VideojuegoRPG
+{
+    
+    public abstract class PersonajeBase
+    {
+        public string Nombre { get; set; }
+        public int Vida { get; protected set; }
+        public int Nivel { get; protected set; }
+
+        public PersonajeBase(string nombre)
+        {
+            Nombre = nombre;
+            Vida = 100;
+            Nivel = 1;
+        }
+
+        public void RecibirDaño(int daño)
+        {
+            Vida -= daño;
+            if (Vida < 0) Vida = 0;
+            Console.WriteLine($"{Nombre} recibió {daño} de daño. Vida restante: {Vida}");
+        }
+
+        public void Curar(int puntos)
+        {
+            Vida += puntos;
+            if (Vida > 100) Vida = 100;
+            Console.WriteLine($"{Nombre} se curó {puntos}. Vida actual: {Vida}");
+        }
+
+        
+        public abstract void Atacar(PersonajeBase objetivo);
+    }
+
+  
+    public class Guerrero : PersonajeBase
+    {
+        public Guerrero(string nombre) : base(nombre) { }
+
+        
+        public override void Atacar(PersonajeBase objetivo)
+        {
+            int daño = 20;
+            Console.WriteLine($"{Nombre} golpea con su espada a {objetivo.Nombre}, causando {daño} de daño ");
+            objetivo.RecibirDaño(daño);
+        }
+    }
+
+  
+    public class Mago : PersonajeBase
+    {
+        private int mana;
+
+        public int Mana
+        {
+            get { return mana; }
+            private set
+            {
+                if (value < 0) mana = 0;
+                else if (value > 200) mana = 200;
+                else mana = value;
+            }
+        }
+
+        public Mago(string nombre) : base(nombre)
+        {
+            Mana = 100;
+        }
+
+        public void RecuperarMana(int puntos)
+        {
+            Mana += puntos;
+            Console.WriteLine($"{Nombre} recuperó {puntos} de maná. Maná actual: {Mana}");
+        }
+
+        
+        public override void Atacar(PersonajeBase objetivo)
+        {
+            int costoMana = 30;
+            int daño = 40;
+
+            if (Mana >= costoMana)
+            {
+                Mana -= costoMana;
+                Console.WriteLine($"{Nombre} lanza un hechizo sobre {objetivo.Nombre}, causando {daño} de daño  (Mana restante: {Mana})");
+                objetivo.RecibirDaño(daño);
+            }
+            else
+            {
+                Console.WriteLine($"{Nombre} intentó lanzar un hechizo pero no tiene suficiente maná ");
+            }
+        }
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+          
+            Guerrero guerrero = new Guerrero("aliencero");
+            Mago mago = new Mago("ember");
+
+            Console.WriteLine($"Guerrero: {guerrero.Nombre}, Nivel {guerrero.Nivel}, Vida {guerrero.Vida}");
+            Console.WriteLine($"Mago: {mago.Nombre}, Nivel {mago.Nivel}, Vida {mago.Vida}, Mana {mago.Mana}");
+
+            
+            guerrero.Atacar(mago);  
+            mago.Atacar(guerrero); 
+            mago.RecuperarMana(50);
+            mago.Atacar(guerrero);
+
+            Console.WriteLine($"Estado final → {guerrero.Nombre}: Vida {guerrero.Vida}");
+            Console.WriteLine($"Estado final → {mago.Nombre}: Vida {mago.Vida}, Mana {mago.Mana}");
+        }
+    }
+}
